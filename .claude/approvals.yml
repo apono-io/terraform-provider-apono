@@ -1,0 +1,13 @@
+version: 1
+mode: observe
+rules:
+  - purpose: "Every change takes one person who is not its author."
+    paths: ["**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
+
+  - purpose: "Renovate's pull requests get Claude's review. One person still approves."
+    paths: ["**"]
+    if: "ALL pr/authors = bot:apono-renovate"
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] } }
